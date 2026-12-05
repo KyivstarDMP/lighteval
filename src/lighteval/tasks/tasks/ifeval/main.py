@@ -221,6 +221,7 @@ ifeval = LightevalTaskConfig(
     name="ifeval",
     prompt_function=ifeval_prompt,
     hf_repo="google/IFEval",
+    hf_revision="966cd89545d6b6acfd7638bc708b98261ca58e84",
     hf_subset="default",
     metrics=[ifeval_metrics],
     hf_avail_splits=["train"],

@@ -120,3 +120,11 @@ def test_task_creation():
 
     assert isinstance(task, LightevalTask)
     assert task.name == "storycloze:2016"
+
+
+def test_benchmark_dataset_pins():
+    configs = Registry.load_all_task_configs()
+    assert configs["ifeval"].hf_revision == "966cd89545d6b6acfd7638bc708b98261ca58e84"
+    assert configs["lcb:codegeneration"].hf_revision == "89e5fc5c2a8e748f50e95bc7235fab2372d49bfa"
+    assert configs["lcb:codegeneration"].hf_subset == "v4_v5"
+    assert configs["lcb:codegeneration_release_latest"].hf_revision is None
