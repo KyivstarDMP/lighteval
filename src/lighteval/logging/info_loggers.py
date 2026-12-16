@@ -374,6 +374,8 @@ class MetricsLogger:
         # We group subtasks which belong to the same parent task, like MMLU, to compute an average on them
         # and compute an average of all metrics. The subtasks are evaluated on disjoint samples, so the stderr of
         # an average of G subtask scores is sqrt(sum_i stderr_i**2) / G.
+        # Subtasks that share questions (one question under two instructions, both directions of a translation pair,
+        # GPQA main and diamond) usually score alike on them, so for their average this stderr is too small.
         grouped_tasks = collections.defaultdict(list)
         suite_average = {}
         suite_nb = {}
