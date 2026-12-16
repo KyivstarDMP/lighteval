@@ -394,7 +394,15 @@ class MetricsLogger:
         # Compute average for sub groups
         for average_task, list_of_subtasks in grouped_tasks.items():
             if len(list_of_subtasks) > 1:
-                metrics = list(self.metric_aggregated[list_of_subtasks[0]].keys())
+                # Average only what every subtask has. Reading a missing metric or stderr from the defaultdict would
+                # count it as 0.0 and write that 0.0 into the subtask's own results.
+                metrics = [
+                    metric
+                    for metric in self.metric_aggregated[list_of_subtasks[0]]
+                    if all(metric in self.metric_aggregated[k] for k in list_of_subtasks)
+                ]
+                if not metrics:
+                    continue
                 self.metric_aggregated[average_task] = {
                     metric: (
                         sum(self.metric_aggregated[k][metric] ** 2 for k in list_of_subtasks) ** 0.5
@@ -405,11 +413,12 @@ class MetricsLogger:
                     for metric in metrics
                 }
 
-        # Compute average for all
-        for metric, value in suite_average.items():
-            suite_average[metric] = (value**0.5 if metric.endswith("_stderr") else value) / suite_nb[metric]
-
-        self.metric_aggregated["all"] = suite_average
+        # Compute average for all, with a stderr only where every averaged score has one
+        self.metric_aggregated["all"] = {
+            metric: (value**0.5 if metric.endswith("_stderr") else value) / suite_nb[metric]
+            for metric, value in suite_average.items()
+            if suite_nb[metric] == suite_nb.get(metric.removesuffix("_stderr"))
+        }
 
 
 @dataclass
