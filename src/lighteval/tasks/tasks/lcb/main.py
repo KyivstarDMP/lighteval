@@ -151,6 +151,7 @@ for subset in configs:
         name=name,
         prompt_function=lcb_codegeneration_prompt_fn,
         hf_repo="lighteval/code_generation_lite",
+        hf_revision="89e5fc5c2a8e748f50e95bc7235fab2372d49bfa" if subset == "v4_v5" else None,
         hf_subset=subset,  # https://github.com/LiveCodeBench/LiveCodeBench/tree/main?tab=readme-ov-file#dataset-versions
         hf_avail_splits=["test"],
         evaluation_splits=["test"],
